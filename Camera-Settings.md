@@ -15,7 +15,11 @@
 
 `flash`: 0 AUTO, 1 ON, 2 OFF. `timer`: 0 OFF, 1 2 s, 2 10 s.
 On FI026 this handler is a wrapper/no-op for the camera parameter state (writing
-flash here does not change `PARAMETER_RW` parameter 11).
+flash here does not change `PARAMETER_RW` parameter 11). The flash lamp is
+separate from the RGB status LED; the normal SID protocol has no continuous
+torch/on-at-will command. `FLASH_SETTING` only selects flash behaviour for a
+capture. Factory flash tests (`FlashFireTest`, `D:\LED_FLASH_TEST.txt`) live in
+the test/calibration firmware path.
 
 ### `80 01` — `CAMERA_SETTINGS_GET`
 
@@ -114,7 +118,7 @@ batteryType=2, colorVariation=4, CPU=`iCATCH_K33`.
 | 8 | `DATE_PRINT_ORDER_SETTING` | 0 YYYYMMDD, 1 DDMMYYYY, 2 MMDDYYYY |
 | 9 | `THREED_LUT_PRINT_SETTING` | 0 OFF, 1 ON |
 | 10 | `TRANSFER_FORMAT` | 0 MINI_VERTICAL, 1 MINI_HORIZONTAL, 2 SQUARE, 3 WIDE |
-| 11 | `FLASH_SETTING` | 0 AUTO, 1 ON, 2 OFF |
+| 11 | `FLASH_SETTING` | 0 AUTO, 1 ON, 2 OFF (capture flash mode; not a torch switch) |
 | 12 | `EXPOSURE_SETTING` | 0..6 = 0..+2 EV in 1/3 steps; 129..134 = -1/3..-2 EV |
 | 14 | `LONG_INTERVAL_SHOOT_TIME` | 0..3 = 15/30/45/60 min; 255 OTHER |
 | 16 | `SHORT_INTERVAL_SHOOT_TIME` | 0..3 = 6/15/30/60 s; 255 OTHER |
@@ -162,8 +166,9 @@ Bit 3 (`0x08`) of `flags` = lever detected. FI026 example payload `10 00 00 00`
 ### `80 14` — `CAMERA_LED_PATTERN_SETTING` (undocumented FI026)
 
 The Android app sends `ColorSettingsRequest` to `30 01`; FI026 accepts it there
-but has no physical effect. The actual camera RGB LED is driven by the
-undocumented `80 14` handler (confirmed in firmware dispatcher).
+but has no physical effect. The actual camera **status RGB LED** (round lamp near
+the power button) is driven by the undocumented `80 14` handler (confirmed in
+firmware dispatcher). This does not drive the separate white flash lamp.
 
 <figure>
 <pre>
